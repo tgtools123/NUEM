@@ -39,8 +39,10 @@ enum LockScreen {
         let id = unsafeBitCast(create, to: SpaceCreate.self)(connection, 1, 0)
         let notificationCenterAtScreenLock: Int32 = 400
         guard id != 0,
-              unsafeBitCast(setLevel, to: SpaceSetAbsoluteLevel.self)(connection, id, notificationCenterAtScreenLock) == 0,
-              unsafeBitCast(show, to: ShowSpaces.self)(connection, [id] as CFArray) == 0 else { return nil }
+              unsafeBitCast(setLevel, to: SpaceSetAbsoluteLevel.self)(connection, id, notificationCenterAtScreenLock) == 0
+        else { return nil }
+        // Not checked: on macOS 27 SLSShowSpaces returns a different nonzero value each run although the space shows.
+        _ = unsafeBitCast(show, to: ShowSpaces.self)(connection, [id] as CFArray)
         return Space(connection: connection, id: id, add: unsafeBitCast(add, to: AddWindows.self),
                      copySpaces: dlsym(sky, "SLSCopySpacesForWindows").map { unsafeBitCast($0, to: CopySpaces.self) },
                      move: dlsym(sky, "SLSMoveWindow").map { unsafeBitCast($0, to: MoveWindow.self) })
